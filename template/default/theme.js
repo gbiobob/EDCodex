@@ -40,6 +40,7 @@ EDCodex.theme = {
       // only swap the color mode class, keep the other body classes
       $('.theme').each(function() { $('body').removeClass($(this).attr('data-theme')); });
       $('body').addClass(mode);
+      $('meta[name="color-scheme"]').attr('content', mode);
 
       $('.theme').toggle();
 

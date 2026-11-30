@@ -1082,6 +1082,12 @@ dd.clear {
   margin: 0 0 0;
 }
 
+/* list of latest additions: keep the look of the former bare <li> items */
+.newslist > ul {
+  margin: 0;
+  padding: 0;
+}
+
 .home-news .panel ul {
   margin-left: 0;
 }
