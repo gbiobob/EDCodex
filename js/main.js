@@ -1,7 +1,7 @@
 /**
- * Native <dialog> closedby="any" light-dismiss fallback (Safari / older browsers).
- * Checks pointer coordinates on both pointerdown and pointerup so text-selection drags
- * ending on the backdrop do not dismiss the dialog.
+ * Light-dismiss fallback for <dialog closedby="any"> when closedBy is unsupported.
+ * Requires both pointerdown and pointerup outside the dialog box so dragging text
+ * onto the backdrop does not close it.
  */
 function attachDialogLightDismiss(dialog) {
   if (!dialog || ('closedBy' in HTMLDialogElement.prototype)) return;
@@ -201,7 +201,7 @@ var EDCodex = {
   },
 
   /**
-   * Add accessible labels to [data-help] category icons
+   * Copy [data-help] text to title and aria-label on category icons
    */
   'enhanceHelpTooltips' : function() {
     $('[data-help]').each(function() {
@@ -214,7 +214,7 @@ var EDCodex = {
   },
 
   /**
-   * Accessible click + keyboard dropdown handling for #menu-1 submenus and .toolbar Options
+   * Click and keyboard toggle for #menu-1 submenus and .toolbar Options
    */
   'initAccessibleMenus' : function() {
     var $containers = $('#menu-1 li:has(> ul), .toolbar > li:has(> ul)');
@@ -308,7 +308,7 @@ var EDCodex = {
         return;
       }
 
-      // Legacy jQuery UI fallback
+      // Fallback for browsers without <dialog>
       var item = items[currentIndex];
       $('#dialog').dialog({ modal: true, dialogClass: 'lightbox', maxWidth: 1000, width: 1200 });
       $('#dialog').empty()
