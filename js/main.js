@@ -1,3 +1,30 @@
+/**
+ * Native <dialog> closedby="any" light-dismiss fallback (Safari / older browsers).
+ * Checks pointer coordinates on both pointerdown and pointerup so text-selection drags
+ * ending on the backdrop do not dismiss the dialog.
+ */
+function attachDialogLightDismiss(dialog) {
+  if (!dialog || ('closedBy' in HTMLDialogElement.prototype)) return;
+  if (dialog.dataset.lightDismissBound) return;
+  dialog.dataset.lightDismissBound = '1';
+
+  function isOutside(e) {
+    var r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+
+  var pressedOutside = false;
+  dialog.addEventListener('pointerdown', function(e) {
+    pressedOutside = isOutside(e);
+  });
+  dialog.addEventListener('pointerup', function(e) {
+    if (pressedOutside && isOutside(e)) {
+      dialog.close();
+    }
+    pressedOutside = false;
+  });
+}
+
 
 jQuery(function() {
  EDCodex.initPage();
@@ -113,8 +140,13 @@ var EDCodex = {
     //-- Manage fulltext search
     EDCodex.textSearch();
 
-    //-- Init dropdown menu
+    //-- Keyboard shortcut (Ctrl+K / Cmd+K / '/') for quick search
+    EDCodex.initQuickSearchShortcut();
+
+    //-- Init dropdown menu & accessible nav/toolbar menus
     EDCodex.initDropdownNav();
+    EDCodex.initAccessibleMenus();
+    EDCodex.enhanceHelpTooltips();
 
     //--
 
@@ -147,6 +179,103 @@ var EDCodex = {
   },
 
   /**
+   * Keyboard shortcut (Ctrl+K / Cmd+K or '/') to focus #searchTxt
+   */
+  'initQuickSearchShortcut' : function() {
+    var $input = $('#searchTxt');
+    if (!$input.length) return;
+    $input.attr('aria-label', $input.attr('placeholder') || 'Search entries');
+
+    $(document).on('keydown.edcodexSearch', function(e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      var isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        $input.trigger('focus').trigger('select');
+      } else if (!isEditable && e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        $input.trigger('focus').trigger('select');
+      }
+    });
+  },
+
+  /**
+   * Add accessible labels to [data-help] category icons
+   */
+  'enhanceHelpTooltips' : function() {
+    $('[data-help]').each(function() {
+      var text = $(this).attr('data-help');
+      if (text) {
+        if (!$(this).attr('title')) $(this).attr('title', text);
+        if (!$(this).attr('aria-label')) $(this).attr('aria-label', text);
+      }
+    });
+  },
+
+  /**
+   * Accessible click + keyboard dropdown handling for #menu-1 submenus and .toolbar Options
+   */
+  'initAccessibleMenus' : function() {
+    var $containers = $('#menu-1 li:has(> ul), .toolbar > li:has(> ul)');
+
+    $containers.each(function() {
+      var $li = $(this);
+      var $trigger = $li.children('a').first();
+      if (!$trigger.length) return;
+
+      $trigger.attr({
+        'aria-haspopup': 'true',
+        'aria-expanded': 'false'
+      });
+      if (!$trigger.attr('href')) {
+        $trigger.attr('tabindex', '0').attr('role', 'button');
+      }
+
+      $trigger.off('click.edcodexMenu keydown.edcodexMenu').on('click.edcodexMenu', function(e) {
+        var href = $trigger.attr('href');
+        if (!href || href === '#' || $trigger.hasClass('childs')) {
+          e.preventDefault();
+          var willOpen = !$li.hasClass('is-open');
+          $containers.removeClass('is-open').children('a').attr('aria-expanded', 'false');
+          if (willOpen) {
+            $li.addClass('is-open');
+            $trigger.attr('aria-expanded', 'true');
+          }
+        }
+      }).on('keydown.edcodexMenu', function(e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          if (!$trigger.attr('href') || $trigger.attr('href') === '#' || $trigger.hasClass('childs') || e.key === 'ArrowDown') {
+            e.preventDefault();
+            $containers.removeClass('is-open').children('a').attr('aria-expanded', 'false');
+            $li.addClass('is-open');
+            $trigger.attr('aria-expanded', 'true');
+            $li.children('ul').find('a').first().trigger('focus');
+          }
+        }
+      });
+    });
+
+    $(document).off('click.edcodexMenuClose keydown.edcodexMenuClose')
+      .on('click.edcodexMenuClose', function(e) {
+        if (!$(e.target).closest('#menu-1 li:has(> ul), .toolbar > li:has(> ul), .dropmenu').length) {
+          $containers.removeClass('is-open').children('a').attr('aria-expanded', 'false');
+          $('.dropmenu').removeClass('is-open').children('.item_sel').attr('aria-expanded', 'false');
+        }
+      })
+      .on('keydown.edcodexMenuClose', function(e) {
+        if (e.key === 'Escape') {
+          var $openMenu = $('#menu-1 li.is-open, .toolbar > li.is-open, .dropmenu.is-open');
+          if ($openMenu.length) {
+            var $focusTarget = $openMenu.first().children('a').first();
+            $openMenu.removeClass('is-open').children('a').attr('aria-expanded', 'false');
+            $focusTarget.trigger('focus');
+          }
+        }
+      });
+  },
+
+  /**
   * Inits for entry detail
   */
 
@@ -162,52 +291,30 @@ var EDCodex = {
       $(this).off( "click" );
     });
 
-    $('.images a').click(function(e) {
-
+    var $galleryLinks = $('.images a');
+    $galleryLinks.click(function(e) {
       e.preventDefault();
-      var current = $(this).attr('id');
+      var items = $galleryLinks.map(function() {
+        var $img = $(this).find('img');
+        return {
+          src: $img.prop('src') || $(this).attr('href'),
+          alt: $img.prop('alt') || $(this).siblings('.legend').text() || 'Screenshot'
+        };
+      }).get();
+      var currentIndex = $galleryLinks.index(this);
 
-      $( "#dialog" ).dialog({  modal: true,
-        dialogClass: "lightbox",
-        maxWidth: 1000 ,
-        width: 1200
-      });
-      var src = $(this).find('img').prop('src');
-      var alt = $(this).find('img').prop('alt');
-      image = new Image();
-      image.src = src;
+      if (typeof HTMLDialogElement !== 'undefined') {
+        openLightboxDialog(items, currentIndex);
+        return;
+      }
 
-      $( "#dialog" ).html('<img src="'+src+'"/><div class="caption">'+alt+'</div>');
-
-      $("#dialog img").css('max-height',$(window).height()-100);
-      $("#dialog").width($("#dialog img").width());
-      $("#dialog").dialog("option", "position", {my: "center", at: "center", of: window});
-
-      //-- Add controls
-      $('<div/>', {'id':'nav'}).appendTo("#dialog");
-      $('.images a').each(function() {
-        var id = $(this).attr('id');
-
-        $('<a/>', {
-            'class':'goto_img'+(id==current ? ' selected' : ''),
-            'data-go': '#'+id,
-            'html': id
-
-        })
-        .click(function(){ $($(this).attr('data-go')).click(); })
-        .appendTo("#dialog #nav");
-
-      });
-
-      $('.ui-widget-overlay').click(function(){$("#dialog").dialog('close');})
-
-/*
-      $('#lightbox').remove();
-      var src = $(this).find('img').prop('src');
-      $('.images').after('<div id="lightbox"><img src="'+src+'"/></div>');
-      e.preventDefault();
-
-      $('#lightbox').click(function(e) {$(this).remove()});*/
+      // Legacy jQuery UI fallback
+      var item = items[currentIndex];
+      $('#dialog').dialog({ modal: true, dialogClass: 'lightbox', maxWidth: 1000, width: 1200 });
+      $('#dialog').empty()
+        .append($('<img/>', { src: item.src, alt: item.alt }).css('max-height', $(window).height() - 100))
+        .append($('<div class="caption"/>').text(item.alt));
+      $('.ui-widget-overlay').off('click').on('click', function() { $('#dialog').dialog('close'); });
     });
 
   },
@@ -242,6 +349,34 @@ var EDCodex = {
     $(".dropmenu .selected").each(function() {
       $(this).parent().parent().prev('.item_sel').html($(this).html());
       $(this).hide();
+    });
+    $(".dropmenu > .item_sel").each(function() {
+      var $sel = $(this);
+      var $menu = $sel.closest('.dropmenu');
+      $sel.attr({
+        'role': 'button',
+        'tabindex': '0',
+        'aria-haspopup': 'true',
+        'aria-expanded': 'false'
+      });
+
+      $sel.off('click.edcodexDrop keydown.edcodexDrop').on('click.edcodexDrop', function(e) {
+        e.preventDefault();
+        var willOpen = !$menu.hasClass('is-open');
+        $('.dropmenu').removeClass('is-open').children('.item_sel').attr('aria-expanded', 'false');
+        if (willOpen) {
+          $menu.addClass('is-open');
+          $sel.attr('aria-expanded', 'true');
+        }
+      }).on('keydown.edcodexDrop', function(e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          $('.dropmenu').removeClass('is-open').children('.item_sel').attr('aria-expanded', 'false');
+          $menu.addClass('is-open');
+          $sel.attr('aria-expanded', 'true');
+          $menu.find('ul a:visible').first().trigger('focus');
+        }
+      });
     });
     $(".dropmenu ul a").each(function() {
       var url = $(this).attr('href');
@@ -342,6 +477,7 @@ var EDCodex = {
     //-- TODO : replace this with a JS parser
     $('#filter').html(data.filters);
     EDCodex.initDropdownNav();
+    EDCodex.enhanceHelpTooltips();
 
     //if(!EDCodex.fullDetails) $('.fold,.tog_view').toggle();
 
@@ -959,20 +1095,149 @@ function initRemove(initOnly) {
 
 }
 
-function initDialog() {
+function openLightboxDialog(items, startIndex) {
+  var dialog = document.getElementById('edcodex-lightbox-dialog');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.id = 'edcodex-lightbox-dialog';
+    dialog.className = 'edcodex-dialog is-lightbox';
+    dialog.setAttribute('closedby', 'any');
+    dialog.setAttribute('aria-labelledby', 'edcodex-lightbox-title');
+    dialog.innerHTML =
+      '<div class="edcodex-dialog-header">' +
+      '  <h1 id="edcodex-lightbox-title" class="edcodex-dialog-title">Screenshot</h1>' +
+      '  <form method="dialog"><button class="edcodex-btn-secondary" value="close" aria-label="Close screenshot">Close</button></form>' +
+      '</div>' +
+      '<div class="edcodex-dialog-body">' +
+      '  <figure class="edcodex-lightbox-figure">' +
+      '    <img id="edcodex-lightbox-img" src="" alt="">' +
+      '    <figcaption id="edcodex-lightbox-caption" class="edcodex-lightbox-caption"></figcaption>' +
+      '  </figure>' +
+      '</div>' +
+      '<div class="edcodex-dialog-footer">' +
+      '  <button type="button" id="edcodex-lightbox-prev" class="edcodex-btn-secondary">Previous</button>' +
+      '  <span id="edcodex-lightbox-counter" style="margin-inline-end:auto;"></span>' +
+      '  <button type="button" id="edcodex-lightbox-next" class="edcodex-btn-secondary">Next</button>' +
+      '</div>';
+    document.body.appendChild(dialog);
+    attachDialogLightDismiss(dialog);
+  }
 
-  $('.btn_export').each(function(){
+  var idx = startIndex;
+  function render() {
+    var item = items[idx];
+    var img = document.getElementById('edcodex-lightbox-img');
+    var cap = document.getElementById('edcodex-lightbox-caption');
+    var title = document.getElementById('edcodex-lightbox-title');
+    var counter = document.getElementById('edcodex-lightbox-counter');
+    img.src = item.src;
+    img.alt = item.alt;
+    cap.textContent = item.alt;
+    title.textContent = item.alt || 'Screenshot';
+    counter.textContent = (idx + 1) + ' / ' + items.length;
+    document.getElementById('edcodex-lightbox-prev').style.display = items.length > 1 ? '' : 'none';
+    document.getElementById('edcodex-lightbox-next').style.display = items.length > 1 ? '' : 'none';
+  }
+
+  document.getElementById('edcodex-lightbox-prev').onclick = function() {
+    idx = (idx - 1 + items.length) % items.length;
+    render();
+  };
+  document.getElementById('edcodex-lightbox-next').onclick = function() {
+    idx = (idx + 1) % items.length;
+    render();
+  };
+
+  dialog.onkeydown = function(e) {
+    if (items.length <= 1) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      idx = (idx - 1 + items.length) % items.length;
+      render();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      idx = (idx + 1) % items.length;
+      render();
+    }
+  };
+
+  render();
+  if (!dialog.open) dialog.showModal();
+}
+
+function openExportDialog(titleText, contentText) {
+  if (typeof HTMLDialogElement === 'undefined') {
+    var $ta = $('<textarea style="width:100%;height:400px;"></textarea>').val(contentText);
+    $('#dialog').empty().append($ta).dialog({ modal: true }).dialog('open');
+    return;
+  }
+
+  var dialog = document.getElementById('edcodex-export-dialog');
+  if (!dialog) {
+    dialog = document.createElement('dialog');
+    dialog.id = 'edcodex-export-dialog';
+    dialog.className = 'edcodex-dialog';
+    dialog.setAttribute('closedby', 'any');
+    dialog.setAttribute('aria-labelledby', 'edcodex-export-title');
+    dialog.innerHTML =
+      '<div class="edcodex-dialog-header">' +
+      '  <h1 id="edcodex-export-title" class="edcodex-dialog-title">Export Entry</h1>' +
+      '  <form method="dialog"><button class="edcodex-btn-secondary" value="close" aria-label="Close export dialog">Close</button></form>' +
+      '</div>' +
+      '<div class="edcodex-dialog-body">' +
+      '  <textarea id="edcodex-export-output" readonly aria-label="Exported entry content"></textarea>' +
+      '</div>' +
+      '<div class="edcodex-dialog-footer">' +
+      '  <button type="button" id="edcodex-export-copy" class="edcodex-btn-secondary">Copy to clipboard</button>' +
+      '  <form method="dialog"><button value="done" autofocus>Done</button></form>' +
+      '</div>';
+    document.body.appendChild(dialog);
+    attachDialogLightDismiss(dialog);
+
+    document.getElementById('edcodex-export-copy').addEventListener('click', function() {
+      var btn = this;
+      var ta = document.getElementById('edcodex-export-output');
+      var text = ta.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = 'Copied!';
+          setTimeout(function() { btn.textContent = 'Copy to clipboard'; }, 1800);
+        });
+      } else {
+        ta.select();
+        document.execCommand('copy');
+        btn.textContent = 'Copied!';
+        setTimeout(function() { btn.textContent = 'Copy to clipboard'; }, 1800);
+      }
+    });
+  }
+
+  document.getElementById('edcodex-export-title').textContent = titleText || 'Export Entry';
+  document.getElementById('edcodex-export-output').value = contentText;
+  if (!dialog.open) dialog.showModal();
+}
+
+function initDialog() {
+  var $triggers = $('.btn_export, .btn_options[href*="api.php"]');
+  $triggers.each(function() {
     var url = $(this).attr('href');
-    $(this).attr('data-url',url);
+    if (url && url !== '#') {
+      $(this).attr('data-url', url);
+      $(this).attr('href', '#');
+    }
   });
 
-  $('.btn_export').attr('href','#');
-  $('.btn_export').click(function() {
+  $triggers.off('click.edcodexExport').on('click.edcodexExport', function(e) {
+    e.preventDefault();
     var loadUrl = $(this).attr('data-url');
+    var label = $.trim($(this).text()) || 'Export Entry';
+    if (!loadUrl) return;
+
     $.ajax({
       url: loadUrl,
+      dataType: 'text',
       success: function(data) {
-        $("#dialog").html('<textarea style="width:100%;height:400px;">'+data+'</textarea>').dialog({modal:true}).dialog('open');
+        openExportDialog(label, data);
       }
     });
   });
