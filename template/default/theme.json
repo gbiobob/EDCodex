@@ -1,0 +1,8 @@
+{
+  "name": "Default",
+  "description": "Original EDCodex look",
+  "color_modes": {
+    "light": "Lightside",
+    "dark": "Darkside"
+  }
+}
