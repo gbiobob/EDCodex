@@ -833,19 +833,15 @@ a.fit_list {
 }
 
 
-/* ==========================================================================
-   EDCodex — Telemetry Index Theme (Ported to existing PHP markup)
-   System fonts only (GDPR-compliant, zero external CDN dependencies).
-   All color pairs verified for >= 4.5:1 text contrast & >= 3:1 UI contrast.
-   ========================================================================== */
+/* Telemetry Index theme (system fonts, light/dark/system modes) */
 
 :root {
-  /* System font stacks (no Google Fonts / external CDNs) */
+  /* System font stacks */
   --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* Fluid typography scale (max <= 2.5x min for 200%+ zoom compliance) */
+  /* Type scale */
   --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
   --text-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
   --text-base: clamp(0.95rem, 0.92rem + 0.15vw, 1.025rem);
@@ -853,7 +849,7 @@ a.fit_list {
   --text-xl: clamp(1.3rem, 1.15rem + 0.7vw, 1.65rem);
   --text-2xl: clamp(1.55rem, 1.25rem + 1.35vw, 2.2rem);
 
-  /* Spacing & Telemetry Index radii */
+  /* Spacing and radii */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -934,7 +930,7 @@ a.fit_list {
   --scrollbar-track: var(--scrollbar-track-light);
   --scrollbar-thumb: var(--scrollbar-thumb-light);
 
-  /* Native browser UI theming (base stays light dark; meta tag / body.dark overrides) */
+  /* Color scheme and native UI */
   color-scheme: light dark;
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -1027,7 +1023,7 @@ body.dark {
   }
 }
 
-/* Legacy WebKit scrollbar fallback (never animate scrollbar-color) */
+/* WebKit scrollbar fallback */
 @supports not (scrollbar-color: auto) {
   :root {
     scrollbar-width: auto;
@@ -1045,7 +1041,7 @@ body.dark {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Base Document & Typography                                                 */
+/* Base typography */
 /* -------------------------------------------------------------------------- */
 
 html {
@@ -1166,7 +1162,7 @@ ul, ol {
 .green  { color: var(--status-active-fg) !important; }
 .no_sort:after { display: none !important; }
 
-/* Accessible Tooltip on [data-help] */
+/* [data-help] tooltips */
 [data-help] {
   position: relative;
 }
@@ -1192,7 +1188,7 @@ ul, ol {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Header — Telemetry HUD Strip                                               */
+/* Header */
 /* -------------------------------------------------------------------------- */
 
 #header {
@@ -1234,7 +1230,7 @@ ul, ol {
   float: none !important;
 }
 
-/* Push theme switcher to the start of the utility bar */
+/* Put theme links at the start of the bar */
 #menu_top li:has(> .theme) {
   margin-inline-end: auto;
   order: -1;
@@ -1313,7 +1309,7 @@ ul, ol {
   text-decoration: none;
 }
 
-/* Home panoramic Telemetry Hero (#head_large) */
+/* Home banner (#head_large) */
 #head_large {
   max-width: var(--container-max);
   margin: 0 auto;
@@ -1340,7 +1336,7 @@ ul, ol {
   margin-bottom: var(--space-4);
 }
 
-/* Telemetry Pillar Cards (#blocks) */
+/* Header feature blocks (#blocks) */
 #blocks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1386,7 +1382,7 @@ ul, ol {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Primary Navigation Bar (#menu-1) & Search                                  */
+/* Main nav (#menu-1) and search */
 /* -------------------------------------------------------------------------- */
 
 #menu-1 {
@@ -1463,7 +1459,7 @@ ul, ol {
   border-color: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
-/* Toolbox Submenu (Click + Keyboard + Hover fallback) */
+/* Toolbox submenu */
 #menu-1 li > ul {
   display: none;
   position: absolute;
@@ -1511,7 +1507,7 @@ ul, ol {
   text-decoration: none;
 }
 
-/* Search Input in Nav */
+/* Nav search */
 .search {
   display: block;
   margin: 0;
@@ -1609,7 +1605,7 @@ ul, ol {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Main Container                                                             */
+/* Main container */
 /* -------------------------------------------------------------------------- */
 
 #main {
@@ -1625,7 +1621,7 @@ ul, ol {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Panels, Homepage & Latest Additions                                        */
+/* Panels and homepage */
 /* -------------------------------------------------------------------------- */
 
 .pan,
@@ -1757,7 +1753,7 @@ ul, ol {
   color: var(--accent-fg);
 }
 
-/* Latest Additions (.newslist — handles bare <li> inside div from current PHP) */
+/* Latest additions (.newslist) */
 .newslist {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -1813,7 +1809,7 @@ ul, ol {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Directory Filter Toolbar (#filter, .dropmenu, .tog_view)                   */
+/* Directory filters */
 /* -------------------------------------------------------------------------- */
 
 #filter {
@@ -1972,7 +1968,7 @@ ul, ol {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Telemetry Index Tools Directory (#entries, .app)                           */
+/* Tools list */
 /* -------------------------------------------------------------------------- */
 
 #entries {
@@ -2146,7 +2142,7 @@ body.reduced .app h2 {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Entry Detail Page — Telemetry Sticky Right Spec Rail                       */
+/* Entry detail page */
 /* -------------------------------------------------------------------------- */
 
 .entry h1 {
@@ -2156,7 +2152,7 @@ body.reduced .app h2 {
   font-size: var(--text-2xl);
 }
 
-/* Promote sticky right spec rail on desktop without changing PHP HTML */
+/* Right-hand sticky sidebar on desktop */
 @media only screen and (min-width: 64.0625em) {
   .row.entry {
     display: flex;
@@ -2192,7 +2188,7 @@ body.reduced .app h2 {
   }
 }
 
-/* Entry Toolbar (Stars + Options dropdown) */
+/* Entry toolbar */
 .toolbar {
   list-style: none;
   margin: var(--space-2) 0 var(--space-3);
@@ -2286,7 +2282,7 @@ body.reduced .app h2 {
   color: var(--accent);
 }
 
-/* Spec Rail Definition List (.entry .pan dl) */
+/* Sidebar metadata list */
 .entry .pan dl {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -2345,7 +2341,7 @@ body.reduced .app h2 {
   font-weight: 700;
 }
 
-/* Categories & Language/Platform Chips */
+/* Category and platform tags */
 .categories {
   list-style: none;
   margin: 0 0 var(--space-2);
@@ -2394,7 +2390,7 @@ body.reduced .app h2 {
   font-weight: 500;
 }
 
-/* Share bar (hide defunct Google+ share button) */
+/* Share bar */
 #share_it {
   list-style: none;
   margin: var(--space-2) 0 0;
@@ -2472,7 +2468,7 @@ body.reduced .app h2 {
   text-decoration: underline;
 }
 
-/* Entry Screenshots Gallery (.images) */
+/* Screenshots gallery (.images) */
 .images {
   list-style: none;
   margin: var(--space-4) 0;
@@ -2523,7 +2519,7 @@ body.reduced .app h2 {
   text-overflow: ellipsis;
 }
 
-/* Revision History (.revisions) */
+/* Revision history (.revisions) */
 .revisions {
   list-style: none;
   margin: var(--space-2) 0 var(--space-4);
@@ -2584,7 +2580,7 @@ body.reduced .app h2 {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Forms, Inputs, Buttons, Tables, Sitemap                                    */
+/* Forms, tables, and sitemap */
 /* -------------------------------------------------------------------------- */
 
 button,
@@ -2756,7 +2752,7 @@ td {
 .headerSortDown::after { content: "\f0dd" !important; }
 
 /* -------------------------------------------------------------------------- */
-/* Native <dialog> Modals (Export & Screenshot Lightbox)                      */
+/* Native <dialog> modals */
 /* -------------------------------------------------------------------------- */
 
 dialog.edcodex-dialog {
@@ -2965,7 +2961,7 @@ dialog.edcodex-dialog::backdrop {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Accessibility: Forced Colors & Reduced Motion                              */
+/* Forced colors and reduced motion */
 /* -------------------------------------------------------------------------- */
 
 @media (forced-colors: active) {
@@ -2997,7 +2993,7 @@ dialog.edcodex-dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
-/* Active 3-mode theme switcher pill in #menu_top */
+/* Theme mode switcher in #menu_top */
 #menu_top li:has(> .theme) {
   margin-inline-end: 0;
   order: -1;
@@ -3015,14 +3011,14 @@ dialog.edcodex-dialog::backdrop {
   font-weight: 700;
 }
 
-/* Updated home .newslist <ul> support */
+/* .newslist list reset */
 .newslist ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-/* Footer theme credits rendered from theme.json */
+/* Footer theme credits */
 #footer .theme-credits {
   max-width: var(--container-max);
   margin: var(--space-2) auto 0;

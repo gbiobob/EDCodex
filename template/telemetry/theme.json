@@ -1,6 +1,6 @@
 {
   "name": "Telemetry Index",
-  "description": "High-density HUD index with sticky spec rail and system/light/dark modes",
+  "description": "Compact index layout with a sticky sidebar and system, light, and dark modes",
   "credits": [
     {
       "name": "filispeen",

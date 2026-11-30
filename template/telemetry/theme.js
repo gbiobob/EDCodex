@@ -1,8 +1,5 @@
 /**
- * Telemetry Index theme behaviour.
- *
- * Loaded after js/main.js. Contains only theme-specific UI logic;
- * site-wide behaviour lives in js/main.js.
+ * Telemetry Index theme behaviour (loaded after js/main.js).
  */
 EDCodex.theme = {
 
@@ -12,9 +9,7 @@ EDCodex.theme = {
   },
 
   /**
-   * Three-mode color scheme switch (system / light / dark).
-   * Persists the selected mode only in the "theme" cookie so the server
-   * and client stay on a single source of truth.
+   * Color mode switch (system / light / dark), stored in the "theme" cookie.
    */
   'initColorMode' : function() {
     var $links = $('.theme[data-theme]');
@@ -88,7 +83,7 @@ EDCodex.theme = {
   },
 
   /**
-   * Timeline: gently reveal blocks as they scroll into view (respects reduced motion).
+   * Fade in timeline blocks on scroll.
    */
   'initTimelineFade' : function() {
     var $items = $('.timeline .columns .columns');
