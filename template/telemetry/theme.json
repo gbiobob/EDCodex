@@ -1,0 +1,16 @@
+{
+  "name": "Telemetry Index",
+  "description": "High-density HUD index with sticky spec rail and system/light/dark modes",
+  "credits": [
+    {
+      "name": "filispeen",
+      "url": "https://github.com/filispeen",
+      "role": "Design"
+    }
+  ],
+  "color_modes": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  }
+}
