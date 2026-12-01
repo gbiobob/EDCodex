@@ -1,0 +1,16 @@
+{
+  "name": "Telemetry Index",
+  "description": "Compact index layout with a sticky sidebar and system, light, and dark modes",
+  "credits": [
+    {
+      "name": "filispeen",
+      "url": "https://github.com/filispeen",
+      "role": "Design"
+    }
+  ],
+  "color_modes": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  }
+}
