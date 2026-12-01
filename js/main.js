@@ -409,21 +409,42 @@ var EDCodex = {
   /**
    * Render entries list from JSON
    */
+  /** Escape a value for insertion as HTML (keeps existing entities like &amp;) */
+  'escHtml' : function (value) {
+    if (value === undefined || value === null) return '';
+    return String(value)
+      .replace(/&(?!(?:[a-z]+|#\d+|#x[0-9a-f]+);)/gi, '&amp;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  },
+
+  /** Same rule as Core::url(): only http(s), mailto and relative URLs */
+  'safeUrl' : function (value) {
+    if (value === undefined || value === null) return '';
+    var check = String(value).replace(/[\u0000- \u007F]+/g, '');
+    var m = check.match(/^([a-z][a-z0-9+.-]*):/i);
+    if (m && ['http', 'https', 'mailto'].indexOf(m[1].toLowerCase()) === -1) return '#';
+    return EDCodex.escHtml(value);
+  },
+
   'parseList' : function (data, target) {
 
     if(target == undefined) target = '#entries';
 
     $(target).empty();
 
-    document.title = data.title;
+    document.title = $('<textarea/>').html(data.title).text();
 
-    $('h1').html(data.catname + ' (' + data.nb + ')');
+    $('h1').html(data.catname + ' (' + EDCodex.escHtml(data.nb) + ')');
     if (data.description == '') {
       $('#description').hide();
     } else {
       $('#description').show();
       $('#description').html( data.description );
     }
+    // entry data comes from users: escape every value inserted as HTML
+    var esc = EDCodex.escHtml, url = EDCodex.safeUrl;
+
     $(data.entries).each(function() {
 
       // reset for each entry, otherwise an entry without icons shows the previous entry's ones
@@ -433,7 +454,7 @@ var EDCodex = {
         htmlIcons = '<ul class="types">';
         $(iconCats).each(function() {
           var iconParams = this.split("#");
-          htmlIcons += '  <li><i class="fa fa-' + iconParams[1] + ' fa-fw" data-help="' + iconParams[0] + '"></i></li>';
+          htmlIcons += '  <li><i class="fa fa-' + esc(iconParams[1]) + ' fa-fw" data-help="' + esc(iconParams[0]) + '"></i></li>';
         });
         htmlIcons += '</ul>';
       }
@@ -445,26 +466,26 @@ var EDCodex = {
         '<div class="columns large-9 medium-9">'+
 
         (this.THUMB != undefined && this.THUMB != ''
-          ? '<a class="thumb" href="' + this.URL + '"><img src="'+this.THUMB+'" /></a>'
+          ? '<a class="thumb" href="' + url(this.URL) + '"><img src="'+url(this.THUMB)+'" /></a>'
           : ''
         )+
 
 
-        '  <h2><a href="' + this.URL + '">' +
+        '  <h2><a href="' + url(this.URL) + '">' +
         (this.IS_NEW ? '<span class="new">New</span> ' : '')+
-        this.TITLE +
+        esc(this.TITLE) +
         '</a></h2>'+
-        '  <p class="fold">' + this.SUB_TITLE + '</p>'+
+        '  <p class="fold">' + esc(this.SUB_TITLE) + '</p>'+
         '  <p class="fold">' + this.SHORT_DESC + '</p>'+
-        (this.LIST_CATS!=null ? '  <em class="fold">' + this.LIST_CATS+ '</em>' : '') +
+        (this.LIST_CATS!=null ? '  <em class="fold">' + esc(this.LIST_CATS) + '</em>' : '') +
 
         '</div>'+
         '<div class="columns large-3 medium-3 detail">'+
         (htmlIcons!=undefined ? htmlIcons : '') +
         '  <div class="fold">' +
-        (this.LIST_OWNERS!=null ? this.LIST_OWNERS : '') +
-        '<br>Updated : ' + this.DATE_UPDATE +
-        (this.NB_FAV>0 ? ' <span class="popular">'+this.NB_FAV+' <i class="fa fa-star"></i></span>' : '') +
+        (this.LIST_OWNERS!=null ? esc(this.LIST_OWNERS) : '') +
+        '<br>Updated : ' + esc(this.DATE_UPDATE) +
+        (this.NB_FAV>0 ? ' <span class="popular">'+esc(this.NB_FAV)+' <i class="fa fa-star"></i></span>' : '') +
         '</div>'+
         '</div>'+
         '<br class="clear"/>'

@@ -87,9 +87,79 @@ A theme without `theme.js` works: it simply has no extra behaviour.
 
 ## What the page gives you
 
-The PHP templates (`views/_main.php`, `views/_admin.php`) are shared by every theme: **themes do not
-change the HTML**. Style the existing markup; if a markup change is really needed, propose it
-separately so it can be checked against every theme.
+The HTML is generated server side and is the same for every theme: **themes do not change the
+HTML**. Style the existing markup; if a markup change is really needed, describe it in a separate
+issue or pull request so it can be checked against every theme.
+
+The server side code is not part of this repository. To see the real markup of any page, open it
+on the live site and use your browser's *View page source*: the structure below is what every page
+shares.
+
+### Page skeleton
+
+```html
+<head>
+  …
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light"/>          <!-- only if the theme has color modes -->
+  <link href="template/<id>/theme.css?v=…" rel="stylesheet"/>
+</head>
+
+<body id="page_tools" class="light" data-page="" data-version="…"
+      data-theme="<id>" data-theme-css="template/<id>/theme.css?v=…">
+
+  <div id="header">
+    <div><div class="row">
+      <ul id="menu_top" class="columns">
+        <li>…account / RSS links…</li>
+        <li style="float:left"><a class="theme" data-theme="dark">Theme: Darkside</a></li>  <!-- color modes -->
+      </ul>
+    </div></div>
+
+    <!-- home page, logged out: big header -->
+    <div class="row"> #site_title, #head_large > #blocks </div>
+    <!-- every other page: small header -->
+    <div class="row"> #site_title, #head_small > #blocks </div>
+
+    <div id="menu-1">                                   <!-- main menu + search -->
+      <div class="row">
+        <div class="columns large-9 medium-9"><ul><li><a class="selected">…</a></li>…</ul></div>
+        <div class="columns large-3 medium-3">
+          <form id="fullSearch" class="search"><input id="searchTxt" name="search"/></form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="menu-2">…sub menu of the section…</div>
+
+  <div id="main" class="row">
+    <div class="columns large-12">
+      …page content…
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="row"> three .columns blocks with an <h2> and a <ul> of links </div>
+    <blockquote>EDCodex is an unofficial website…</blockquote>
+    <p class="theme-credits">Theme “…” by …</p>         <!-- only if the theme has credits -->
+  </div>
+
+  <script src="…jquery.min.js"></script>
+  <script src="…jquery-ui.min.js"></script>
+  <script src="js/main.js?v=…"></script>
+  <script src="template/<id>/theme.js?v=…"></script>   <!-- only if the theme has one -->
+  <div id="dialog"></div>                              <!-- jQuery UI dialogs (export, lightbox) -->
+</body>
+```
+
+The grid is [Foundation 5](https://get.foundation/sites/docs-v5/grid.html) (`.row`, `.columns`,
+`large-*`, `medium-*`, `hide-for-small-only`…). Its classes are in the HTML, but its CSS is not
+loaded separately: it is included at the top of `template/default/theme.css`. Your theme must
+provide the grid styles it needs (copy them, or write your own layout for these classes).
+
+Admin pages use the same skeleton, with a left menu column (`.menu-admin`) inside `#main`, which is
+wider (`max-width: 1400px`).
 
 Hooks available on `<body>`:
 
@@ -110,7 +180,9 @@ as `mode id: label`. The **first one is the default**.
   `<li><a class="theme" data-theme="<mode>">Theme: <label></a></li>` (without the `Theme: ` prefix
   on admin pages). Themes without
   `color_modes` get no links.
-- The current mode is rendered server side as the class of `<body>` (so there is no flash on load).
+- The current mode is rendered server side as the class of `<body>` (so there is no flash on load),
+  together with `<meta name="color-scheme">`: `light` or `dark` for those two modes, `light dark`
+  for any other mode (e.g. `system`). Keep that meta in sync when switching in `theme.js`.
 - The mode is stored in the **`theme` cookie** (value = mode id). Use only this cookie to persist it,
   no other localStorage key, so the server and every theme agree.
 - Your `theme.js` handles the clicks: change the `<body>` class (remove only your mode classes,
@@ -123,8 +195,8 @@ as `mode id: label`. The **first one is the default**.
 ## Checklist for a theme contribution
 
 - [ ] Everything is inside `template/<id>/`.
-- [ ] `template/default/`, `js/main.js` and the PHP views are untouched
-      (shared fixes and features go in separate changes).
+- [ ] `template/default/` and `js/main.js` are untouched, and the theme works with the HTML as it is
+      (shared fixes, features and markup changes go in separate changes).
 - [ ] No external fonts, CDNs or trackers.
 - [ ] `theme.json` with a name, your `credits`, and `color_modes` if the theme has light/dark variants.
 - [ ] Color mode persisted only in the `theme` cookie.

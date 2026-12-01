@@ -2737,3 +2737,213 @@ body.dark {
 .dark .text-col a {
   color: #eee;
 }
+/* -------------------------------------------------------------------------- */
+/* Menus opened by click or keyboard (js/main.js adds .is-open)               */
+/* Same look as the existing :hover rules above.                              */
+/* -------------------------------------------------------------------------- */
+
+#menu-1 ul li.is-open ul {
+  display: block;
+}
+.dropmenu.is-open > a + ul {
+  display: block;
+}
+.toolbar > li.is-open > ul {
+  position: absolute;
+  display: block;
+  width: 200px;
+  top: 30px;
+  right: 0;
+  background: #f3f3f3;
+  padding: 7px;
+  border: solid 1px #ddd;
+  box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  text-align: left;
+  z-index: 5;
+}
+#menu-1 a:focus-visible,
+.toolbar a:focus-visible,
+.dropmenu a:focus-visible,
+.theme:focus-visible {
+  outline: 2px solid #ee6b03;
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Native <dialog> boxes: export and screenshot viewer (js/main.js)           */
+/* -------------------------------------------------------------------------- */
+
+dialog.edcodex-dialog {
+  margin: auto;
+  padding: 0;
+  width: 100%;
+  max-width: min(46rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  border: solid 1px #ddd;
+  border-top: solid 3px #cd5c0c;
+  border-radius: 2px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  overflow: hidden;
+}
+dialog.edcodex-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.edcodex-dialog.is-lightbox {
+  max-width: min(68rem, calc(100% - 2rem));
+}
+dialog.edcodex-dialog::backdrop {
+  background: rgba(0,0,0,0.7);
+}
+
+.edcodex-dialog-header,
+.edcodex-dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  flex: none;
+}
+.edcodex-dialog-header {
+  justify-content: space-between;
+  border-bottom: solid 1px #ddd;
+}
+.edcodex-dialog-footer {
+  justify-content: flex-end;
+  border-top: solid 1px #ddd;
+  background: #f3f3f3;
+}
+.edcodex-dialog-header form,
+.edcodex-dialog-footer form {
+  margin: 0;
+}
+
+/* Cancel the global h1 look (border, big margins) inside a dialog */
+h1.edcodex-dialog-title {
+  margin: 0;
+  padding: 0;
+  border-style: none;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.edcodex-dialog-body {
+  padding: 15px;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.edcodex-dialog-body textarea {
+  display: block;
+  width: 100%;
+  height: 400px;
+  max-height: 60vh;
+  margin: 0;
+  padding: 10px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  resize: vertical;
+}
+/* Foundation greys out readonly fields: keep the export readable */
+.edcodex-dialog-body textarea[readonly] {
+  background-color: #fafafa;
+  cursor: text;
+}
+
+/* Compact buttons in the EDCodex orange, instead of the big Foundation ones */
+.edcodex-dialog button {
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  border: solid 1px #cd5c0c;
+  border-radius: 2px;
+  background: #cd5c0c;
+  color: #fff;
+  box-shadow: none;
+  cursor: pointer;
+}
+.edcodex-dialog button:hover,
+.edcodex-dialog button:focus {
+  background: #A54700;
+  border-color: #A54700;
+  color: #fff;
+}
+.edcodex-dialog button:focus-visible {
+  outline: 2px solid #ee6b03;
+  outline-offset: 2px;
+}
+.edcodex-dialog .edcodex-btn-secondary {
+  background: transparent;
+  color: #cd5c0c;
+}
+.edcodex-dialog .edcodex-btn-secondary:hover,
+.edcodex-dialog .edcodex-btn-secondary:focus {
+  background: #cd5c0c;
+  color: #fff;
+}
+
+/* Screenshot viewer */
+.is-lightbox .edcodex-dialog-body {
+  background: #111;
+  padding: 10px;
+}
+.edcodex-lightbox-figure {
+  margin: 0;
+  text-align: center;
+}
+.edcodex-lightbox-figure img {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  box-shadow: 1px 1px 5px rgba(0,0,0,0.5);
+}
+.edcodex-lightbox-caption {
+  color: #ccc;
+  font-size: 0.8rem;
+  padding: 8px 0 0;
+}
+#edcodex-lightbox-counter {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+/* Dark mode */
+.dark .toolbar > li.is-open > ul {
+  background: #111;
+  border-color: #444;
+}
+.dark dialog.edcodex-dialog {
+  background: #222;
+  color: #ccc;
+  border-color: #333;
+  border-top-color: #cd5c0c;
+}
+.dark .edcodex-dialog-header {
+  border-color: #333;
+}
+.dark .edcodex-dialog-footer {
+  background: #1a1a1a;
+  border-color: #333;
+}
+.dark h1.edcodex-dialog-title {
+  color: #fff;
+}
+.dark .is-lightbox .edcodex-dialog-body {
+  background: #000;
+}
+.dark #edcodex-lightbox-counter {
+  color: #999;
+}
