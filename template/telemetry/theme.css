@@ -1477,8 +1477,6 @@ ul, ol {
   z-index: 90;
 }
 
-#menu-1 li:hover > ul,
-#menu-1 li:focus-within > ul,
 #menu-1 li.is-open > ul {
   display: flex;
 }
@@ -1943,8 +1941,7 @@ ul, ol {
   z-index: 100;
 }
 
-.dropmenu.is-open > a + ul,
-.dropmenu:hover > a + ul {
+.dropmenu.is-open > a + ul {
   display: block;
 }
 
@@ -2253,8 +2250,6 @@ body.reduced .app h2 {
   z-index: 60;
 }
 
-.toolbar > li:hover > ul,
-.toolbar > li:focus-within > ul,
 .toolbar > li.is-open > ul {
   display: block;
 }
@@ -3031,4 +3026,38 @@ dialog.edcodex-dialog::backdrop {
 #footer .theme-credits a {
   color: var(--accent);
   font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Brand mark (hexagon) before the site title, as in the redesign preview     */
+/* -------------------------------------------------------------------------- */
+
+#site_title a.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+#site_title .brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 2px;
+  background: #ff8533;
+  color: #111419;
+}
+#site_title .brand-mark svg {
+  display: block;
+  width: 56%;
+  height: 56%;
+}
+#site_title a.brand-link:hover .brand-mark {
+  background: #ffa366;
+}
+/* the generic span rule would otherwise replace the title font */
+#site_title .brand-name {
+  font: inherit;
+  letter-spacing: 0.01em;
+  text-transform: none; /* "EDCodex" keeps its case, as in the redesign preview */
 }

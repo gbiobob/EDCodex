@@ -412,7 +412,8 @@ td {
   min-width: 150px;
   padding-top: 18px;
 }
-#menu-1 ul li:hover ul {
+/* submenus open on click (js/main.js adds .is-open), not on hover */
+#menu-1 ul li.is-open ul {
   display: block;
 }
 #menu-1 li li {
@@ -530,7 +531,7 @@ td {
   z-index: 100;
   margin: 0;
 }
-.dropmenu:hover > a + ul {
+.dropmenu.is-open > a + ul {
   display: block;
 }
 .dropmenu li a {
@@ -877,7 +878,7 @@ dd.clear {
 .toolbar > li > ul {
   display: none;
 }
-.toolbar > li:hover > ul {
+.toolbar > li.is-open > ul {
   position: absolute;
   display: block;
   width: 200px;
@@ -2713,7 +2714,7 @@ body.dark {
   text-shadow: 1px 1px 3px #000;
 }
 
-.dark .toolbar > li:hover > ul {
+.dark .toolbar > li.is-open > ul {
   background: #111;
   border-color: #444;
 }
@@ -2738,29 +2739,9 @@ body.dark {
   color: #eee;
 }
 /* -------------------------------------------------------------------------- */
-/* Menus opened by click or keyboard (js/main.js adds .is-open)               */
-/* Same look as the existing :hover rules above.                              */
+/* Keyboard focus on menus (they open on click / Enter, see js/main.js)       */
 /* -------------------------------------------------------------------------- */
 
-#menu-1 ul li.is-open ul {
-  display: block;
-}
-.dropmenu.is-open > a + ul {
-  display: block;
-}
-.toolbar > li.is-open > ul {
-  position: absolute;
-  display: block;
-  width: 200px;
-  top: 30px;
-  right: 0;
-  background: #f3f3f3;
-  padding: 7px;
-  border: solid 1px #ddd;
-  box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-  text-align: left;
-  z-index: 5;
-}
 #menu-1 a:focus-visible,
 .toolbar a:focus-visible,
 .dropmenu a:focus-visible,
@@ -2921,10 +2902,6 @@ h1.edcodex-dialog-title {
 }
 
 /* Dark mode */
-.dark .toolbar > li.is-open > ul {
-  background: #111;
-  border-color: #444;
-}
 .dark dialog.edcodex-dialog {
   background: #222;
   color: #ccc;
@@ -2946,4 +2923,36 @@ h1.edcodex-dialog-title {
 }
 .dark #edcodex-lightbox-counter {
   color: #999;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Brand mark (hexagon) before the site title                                 */
+/* -------------------------------------------------------------------------- */
+
+#site_title a.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  text-decoration: none;
+}
+#site_title .brand-mark {
+  display: none;
+}
+#site_title .brand-mark svg {
+  display: block;
+  width: 64%;
+  height: 64%;
+}
+#site_title a.brand-link:hover .brand-mark {
+  background: #ee6b03;
+}
+/* the generic span rule would otherwise replace the title font */
+#site_title .brand-name {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+
+#user_theme {
+  float: none;
 }
