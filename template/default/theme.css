@@ -2956,3 +2956,158 @@ h1.edcodex-dialog-title {
 #user_theme {
   float: none;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Entry Quick CTA links, Share copy actions & Edit Short Description counter */
+/* -------------------------------------------------------------------------- */
+
+.edcodex-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.edcodex-quick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #A54700;
+  border-radius: 3px;
+  background: #fff;
+  color: #A54700;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.edcodex-quick-link:hover,
+.edcodex-quick-link:focus-visible {
+  background: #A54700;
+  border-color: #A54700;
+  color: #fff;
+}
+
+.edcodex-quick-link.is-primary {
+  background: #A54700;
+  border-color: #A54700;
+  color: #fff;
+}
+
+.edcodex-quick-link.is-primary:hover,
+.edcodex-quick-link.is-primary:focus-visible {
+  background: #873900;
+  border-color: #873900;
+  color: #fff;
+}
+
+.edcodex-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+
+.edcodex-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  background: #f5f5f5;
+  color: #222;
+  font-size: 0.8rem;
+  font-weight: bold;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.edcodex-share-btn:hover,
+.edcodex-share-btn:focus-visible {
+  background: #A54700;
+  border-color: #A54700;
+  color: #fff;
+}
+
+.edcodex-share-btn.is-copied,
+.edcodex-share-btn.is-copied:hover,
+.edcodex-share-btn.is-copied:focus-visible {
+  background: #1b5e20;
+  border-color: #1b5e20;
+  color: #fff;
+}
+
+.edcodex-char-counter {
+  margin: -10px 0 12px;
+  font-size: 0.8rem;
+  color: #555;
+  text-align: right;
+}
+
+.edcodex-char-counter.is-near-limit {
+  color: #9e4500;
+  font-weight: bold;
+}
+
+.edcodex-char-counter.is-over-limit {
+  color: #B52020;
+  font-weight: bold;
+}
+
+.dark .edcodex-quick-link {
+  background: #222;
+  color: #ff944d;
+  border-color: #cd5c0c;
+}
+
+.dark .edcodex-quick-link:hover,
+.dark .edcodex-quick-link:focus-visible,
+.dark .edcodex-quick-link.is-primary {
+  background: #A54700;
+  border-color: #A54700;
+  color: #fff;
+}
+
+.dark .edcodex-quick-link.is-primary:hover,
+.dark .edcodex-quick-link.is-primary:focus-visible {
+  background: #873900;
+  border-color: #873900;
+  color: #fff;
+}
+
+.dark .edcodex-share-btn {
+  background: #252525;
+  border-color: #444;
+  color: #e2e2e2;
+}
+
+.dark .edcodex-share-btn:hover,
+.dark .edcodex-share-btn:focus-visible {
+  background: #A54700;
+  border-color: #A54700;
+  color: #fff;
+}
+
+.dark .edcodex-share-btn.is-copied,
+.dark .edcodex-share-btn.is-copied:hover,
+.dark .edcodex-share-btn.is-copied:focus-visible {
+  background: #1b5e20;
+  border-color: #2e7d32;
+  color: #fff;
+}
+
+.dark .edcodex-char-counter {
+  color: #bbb;
+}
+
+.dark .edcodex-char-counter.is-near-limit {
+  color: #f0a848;
+}
+
+.dark .edcodex-char-counter.is-over-limit {
+  color: #ff7b7b;
+}

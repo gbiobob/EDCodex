@@ -317,6 +317,334 @@ var EDCodex = {
       $('.ui-widget-overlay').off('click').on('click', function() { $('#dialog').dialog('close'); });
     });
 
+    EDCodex.initEntryQuickLinks();
+    EDCodex.initEntryShareTools();
+  },
+
+  /**
+   * Validate that a URL uses an explicit http:// or https:// scheme.
+   */
+  'isHttpUrl' : function(value) {
+    if (!value) return false;
+    var trimmed = $.trim(String(value));
+    return /^https?:\/\//i.test(trimmed);
+  },
+
+  /**
+   * Copy text to clipboard with execCommand fallback, preserving focus and scroll.
+   */
+  'copyText' : function(text, onSuccess, onFallback) {
+    function fallbackCopy() {
+      var activeEl = document.activeElement;
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      try {
+        ta.focus({ preventScroll: true });
+      } catch (err) {
+        ta.focus();
+      }
+      ta.select();
+      var ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      if (activeEl && typeof activeEl.focus === 'function') {
+        try {
+          activeEl.focus({ preventScroll: true });
+        } catch (err) {
+          activeEl.focus();
+        }
+      }
+      if (ok) {
+        if (onSuccess) onSuccess();
+      } else if (onFallback) {
+        onFallback(text);
+      }
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function() {
+        if (onSuccess) onSuccess();
+      }, function() {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+  },
+
+  /**
+   * Surface primary entry links (Download, Source, Website, Discord, Docs)
+   * above the fold while keeping the full Links section below intact.
+   */
+  'initEntryQuickLinks' : function() {
+    var $entry = $('.entry').first();
+    if (!$entry.length || $entry.find('.edcodex-quick-links').length) return;
+
+    var $linksList = $entry.find('ul.links').first();
+    var $mainCol = $entry.find('.columns.large-9, .columns.medium-8').first();
+    if (!$linksList.length || !$mainCol.length) return;
+
+    var buckets = {};
+    var order = ['download', 'source', 'website', 'discord', 'docs'];
+
+    $linksList.children('li').each(function() {
+      var $li = $(this);
+      var typeText = $.trim($li.children('span').first().text()).toLowerCase();
+      var $a = $li.find('a[href]').first();
+      if (!$a.length) return;
+
+      var href = $.trim($a.attr('href') || '');
+      if (!EDCodex.isHttpUrl(href)) return;
+
+      var labelText = $.trim($a.text());
+      var lowerLabel = labelText.toLowerCase();
+      var lowerHref = href.toLowerCase();
+
+      var key = null;
+      var icon = 'fa-external-link';
+      var btnLabel = labelText;
+
+      if (typeText === 'download') {
+        key = 'download';
+        icon = 'fa-download';
+        btnLabel = 'Download';
+      } else if (typeText === 'source' || typeText === 'sources') {
+        key = 'source';
+        icon = 'fa-code-fork';
+        btnLabel = 'Source';
+      } else if (typeText === 'website') {
+        key = 'website';
+        icon = 'fa-globe';
+        btnLabel = 'Website';
+      } else if (
+        typeText === 'discord' ||
+        lowerHref.indexOf('discord.gg/') !== -1 ||
+        lowerHref.indexOf('discord.com/invite/') !== -1 ||
+        lowerHref.indexOf('discordapp.com/invite/') !== -1 ||
+        lowerLabel === 'discord'
+      ) {
+        key = 'discord';
+        icon = 'fa-comments';
+        btnLabel = 'Discord';
+      } else if (typeText === 'documentation' || typeText === 'wiki') {
+        key = 'docs';
+        icon = 'fa-book';
+        btnLabel = typeText === 'wiki' ? 'Wiki' : 'Docs';
+      }
+
+      if (key && !buckets[key]) {
+        buckets[key] = {
+          key: key,
+          href: href,
+          icon: icon,
+          label: btnLabel,
+          title: labelText || btnLabel
+        };
+      }
+    });
+
+    var chosen = [];
+    for (var i = 0; i < order.length; i++) {
+      if (buckets[order[i]] && chosen.length < 4) {
+        chosen.push(buckets[order[i]]);
+      }
+    }
+    if (!chosen.length) return;
+
+    var bar = document.createElement('div');
+    bar.className = 'edcodex-quick-links';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Quick links');
+
+    for (var j = 0; j < chosen.length; j++) {
+      var item = chosen[j];
+      var linkEl = document.createElement('a');
+      linkEl.className = 'edcodex-quick-link' + (item.key === 'download' ? ' is-primary' : '');
+      linkEl.href = item.href;
+      linkEl.target = '_blank';
+      linkEl.rel = 'noopener noreferrer';
+      linkEl.title = item.title;
+
+      var iconEl = document.createElement('i');
+      iconEl.className = 'fa ' + item.icon + ' fa-fw';
+      iconEl.setAttribute('aria-hidden', 'true');
+      linkEl.appendChild(iconEl);
+      linkEl.appendChild(document.createTextNode(' ' + item.label));
+
+      bar.appendChild(linkEl);
+    }
+
+    var $firstContent = $mainCol.children('.content').first();
+    if ($firstContent.length) {
+      $firstContent.before(bar);
+    } else {
+      $mainCol.prepend(bar);
+    }
+  },
+
+  /**
+   * Add one-click Copy link and Copy BBCode actions beside #share_it on entry pages.
+   */
+  'initEntryShareTools' : function() {
+    var $entry = $('.entry').first();
+    var $shareList = $('#share_it');
+    if (!$entry.length || !$shareList.length || $('.edcodex-share-actions').length) return;
+
+    function safeBbUrl(raw) {
+      return String(raw || '')
+        .replace(/\[/g, '%5B')
+        .replace(/\]/g, '%5D')
+        .replace(/\s+/g, '%20');
+    }
+
+    function safeBbText(raw) {
+      return String(raw || '').replace(/\[/g, '(').replace(/\]/g, ')');
+    }
+
+    function showFallbackText(title, text) {
+      if (typeof openExportDialog === 'function') {
+        openExportDialog(title, text);
+      } else if (typeof window.prompt === 'function') {
+        window.prompt(title, text);
+      }
+    }
+
+    function buildBbCode() {
+      var title = safeBbText($.trim($entry.find('h1[itemprop="name"], h1').first().text()) || document.title);
+      var pageUrl = safeBbUrl(window.location.href);
+      var shortDesc = safeBbText($.trim($entry.find('.content.pan').first().text()).replace(/\s+/g, ' '));
+      if (shortDesc.length > 280) {
+        shortDesc = shortDesc.slice(0, 277) + '...';
+      }
+
+      var hasDownload = false;
+      var hasSource = false;
+      var linkParts = [];
+      $entry.find('ul.links > li').each(function() {
+        var typeText = $.trim($(this).children('span').first().text()).toLowerCase();
+        var href = $.trim($(this).find('a[href]').first().attr('href') || '');
+        if (!EDCodex.isHttpUrl(href)) return;
+        if (typeText === 'download' && !hasDownload) {
+          hasDownload = true;
+          linkParts.push('[url=' + safeBbUrl(href) + ']Download[/url]');
+        } else if ((typeText === 'source' || typeText === 'sources') && !hasSource) {
+          hasSource = true;
+          linkParts.push('[url=' + safeBbUrl(href) + ']Source[/url]');
+        }
+      });
+      linkParts.push('[url=' + pageUrl + ']EDCodex[/url]');
+
+      var lines = ['[b][url=' + pageUrl + ']' + title + '[/url][/b]'];
+      if (shortDesc) lines.push(shortDesc);
+      lines.push(linkParts.join(' | '));
+      return lines.join('\n');
+    }
+
+    function flashFeedback(btn, defaultLabel, copiedLabel) {
+      var span = btn.querySelector('.edcodex-share-label');
+      if (span) span.textContent = copiedLabel;
+      btn.classList.add('is-copied');
+      if (btn._edcodexTimer) clearTimeout(btn._edcodexTimer);
+      btn._edcodexTimer = setTimeout(function() {
+        if (span) span.textContent = defaultLabel;
+        btn.classList.remove('is-copied');
+      }, 1800);
+    }
+
+    function makeActionBtn(iconClass, labelText, onClick) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'edcodex-share-btn';
+
+      var ic = document.createElement('i');
+      ic.className = 'fa ' + iconClass + ' fa-fw';
+      ic.setAttribute('aria-hidden', 'true');
+      btn.appendChild(ic);
+
+      var lbl = document.createElement('span');
+      lbl.className = 'edcodex-share-label';
+      lbl.textContent = labelText;
+      btn.appendChild(lbl);
+
+      btn.addEventListener('click', function() { onClick(btn); });
+      return btn;
+    }
+
+    var wrap = document.createElement('div');
+    wrap.className = 'edcodex-share-actions';
+
+    var copyLinkBtn = makeActionBtn('fa-link', 'Copy link', function(btn) {
+      var url = window.location.href;
+      EDCodex.copyText(
+        url,
+        function() { flashFeedback(btn, 'Copy link', 'Copied!'); },
+        function(text) { showFallbackText('Entry link', text); }
+      );
+    });
+
+    var copyBbBtn = makeActionBtn('fa-code', 'Copy BBCode', function(btn) {
+      var bbcode = buildBbCode();
+      EDCodex.copyText(
+        bbcode,
+        function() { flashFeedback(btn, 'Copy BBCode', 'BBCode copied!'); },
+        function(text) { showFallbackText('BBCode', text); }
+      );
+    });
+
+    wrap.appendChild(copyLinkBtn);
+    wrap.appendChild(copyBbBtn);
+    $shareList.after(wrap);
+  },
+
+  /**
+   * Live character counter for Short description (max 500 chars) on submit/edit forms.
+   */
+  'initShortDescCounter' : function() {
+    var $ta = $('#entry_edit #short, #entry_edit textarea[name="tool[short]"], #entry_edit textarea[name="short_desc"], #entry_edit #short_desc, #entry_edit textarea[maxlength="500"]').first();
+    if (!$ta.length || $ta.data('edcodexCounterBound')) return;
+    $ta.data('edcodexCounterBound', true);
+
+    var maxLen = parseInt($ta.attr('maxlength'), 10);
+    if (!maxLen || isNaN(maxLen)) maxLen = 500;
+
+    var counter = document.createElement('div');
+    counter.className = 'edcodex-char-counter';
+    $ta.after(counter);
+
+    var lastState = 'ok';
+    function update() {
+      var len = ($ta.val() || '').length;
+      var near = len >= Math.floor(maxLen * 0.9) && len <= maxLen;
+      var over = len > maxLen;
+      var nextState = over ? 'over' : (near ? 'near' : 'ok');
+
+      counter.classList.toggle('is-near-limit', near);
+      counter.classList.toggle('is-over-limit', over);
+      if (nextState !== lastState && nextState !== 'ok') {
+        counter.setAttribute('aria-live', 'polite');
+      } else if (nextState === 'ok') {
+        counter.removeAttribute('aria-live');
+      }
+      lastState = nextState;
+
+      if (over) {
+        counter.textContent = len + ' / ' + maxLen + ' (' + (len - maxLen) + ' over limit)';
+      } else {
+        counter.textContent = len + ' / ' + maxLen;
+      }
+    }
+
+    $ta.on('input.edcodexCounter change.edcodexCounter', update);
+    update();
   },
 
   /**
@@ -1005,6 +1333,9 @@ var EDCodex = {
       $('#edit_datas').show();
       refreshFieldsAvaible();
     }
+
+    /* Live character counter for Short description */
+    EDCodex.initShortDescCounter();
 
     /* Hide loader */
     $('#loader').hide();
