@@ -147,6 +147,7 @@ var EDCodex = {
     EDCodex.initDropdownNav();
     EDCodex.initAccessibleMenus();
     EDCodex.enhanceHelpTooltips();
+    EDCodex.initCatalogInstantFilter();
 
     //--
 
@@ -211,6 +212,260 @@ var EDCodex = {
         if (!$(this).attr('aria-label')) $(this).attr('aria-label', text);
       }
     });
+  },
+
+  /**
+   * Client-side instant search, status filter, and Hide Abandoned toggle for
+   * catalog lists (#entries .app), synced with namespaced URL query parameters.
+   */
+  'initCatalogInstantFilter' : function() {
+    var $entries = $('#entries');
+    var $filter = $('#filter');
+    if (!$entries.length || !$filter.length) return;
+
+    var items = $entries.children('.app').get();
+    if (!items.length) {
+      $('#edcodex-catalog-bar').remove();
+      return;
+    }
+
+    var hasStates = false;
+    var hasAbandoned = false;
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i];
+      var cls = ' ' + el.className + ' ';
+      if (/\bstate-[1-4]\b/.test(cls)) hasStates = true;
+      if (cls.indexOf(' state-4 ') !== -1) hasAbandoned = true;
+      if (!el.dataset.edcodexSearch) {
+        el.dataset.edcodexSearch = (el.textContent || '').replace(/\s+/g, ' ').toLowerCase();
+      }
+    }
+
+    var bar = document.getElementById('edcodex-catalog-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'edcodex-catalog-bar';
+      bar.className = 'columns large-12 edcodex-catalog-bar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Filter loaded entries');
+
+      var inner = document.createElement('div');
+      inner.className = 'edcodex-catalog-bar-inner';
+
+      var searchWrap = document.createElement('div');
+      searchWrap.className = 'edcodex-catalog-search';
+
+      var searchInput = document.createElement('input');
+      searchInput.type = 'search';
+      searchInput.id = 'edcodex-catalog-q';
+      searchInput.className = 'edcodex-catalog-input';
+      searchInput.placeholder = 'Filter this list...';
+      searchInput.setAttribute('aria-label', 'Filter entries in this list');
+      searchInput.setAttribute('autocomplete', 'off');
+
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.id = 'edcodex-catalog-clear';
+      clearBtn.className = 'edcodex-catalog-clear';
+      clearBtn.setAttribute('aria-label', 'Clear list filter');
+      clearBtn.textContent = '\u00d7';
+      clearBtn.hidden = true;
+
+      searchWrap.appendChild(searchInput);
+      searchWrap.appendChild(clearBtn);
+      inner.appendChild(searchWrap);
+
+      var statusSelect = document.createElement('select');
+      statusSelect.id = 'edcodex-catalog-status';
+      statusSelect.className = 'edcodex-catalog-select';
+      statusSelect.setAttribute('aria-label', 'Filter by status');
+      var opts = [
+        ['all', 'Status: All'],
+        ['state-1', 'Active'],
+        ['state-3', 'Beta'],
+        ['state-2', 'Not yet released'],
+        ['state-4', 'Abandoned']
+      ];
+      for (var o = 0; o < opts.length; o++) {
+        var opt = document.createElement('option');
+        opt.value = opts[o][0];
+        opt.textContent = opts[o][1];
+        statusSelect.appendChild(opt);
+      }
+      inner.appendChild(statusSelect);
+
+      var toggleLabel = document.createElement('label');
+      toggleLabel.className = 'edcodex-catalog-toggle';
+      toggleLabel.id = 'edcodex-hide-abandoned-wrap';
+      var toggleCb = document.createElement('input');
+      toggleCb.type = 'checkbox';
+      toggleCb.id = 'edcodex-hide-abandoned';
+      toggleLabel.appendChild(toggleCb);
+      toggleLabel.appendChild(document.createTextNode(' Hide abandoned'));
+      inner.appendChild(toggleLabel);
+
+      var countEl = document.createElement('span');
+      countEl.id = 'edcodex-catalog-count';
+      countEl.className = 'edcodex-catalog-count';
+      countEl.setAttribute('aria-live', 'polite');
+      inner.appendChild(countEl);
+
+      bar.appendChild(inner);
+      $entries.before(bar);
+    }
+
+    // Store live list capabilities on the persistent bar so bound handlers
+    // always reflect the latest AJAX-loaded list (no stale closure state).
+    bar.dataset.hasStates = hasStates ? '1' : '0';
+    bar.dataset.hasAbandoned = hasAbandoned ? '1' : '0';
+
+    var qInput = document.getElementById('edcodex-catalog-q');
+    var qClear = document.getElementById('edcodex-catalog-clear');
+    var statusSel = document.getElementById('edcodex-catalog-status');
+    var hideCb = document.getElementById('edcodex-hide-abandoned');
+    var hideWrap = document.getElementById('edcodex-hide-abandoned-wrap');
+    var countSpan = document.getElementById('edcodex-catalog-count');
+
+    statusSel.hidden = !hasStates;
+    hideWrap.hidden = !hasAbandoned;
+
+    function syncUrlState() {
+      if (typeof URLSearchParams === 'undefined' || !window.history || !window.history.replaceState) return;
+      var curHasStates = bar.dataset.hasStates === '1';
+      var curHasAbandoned = bar.dataset.hasAbandoned === '1';
+      var params = new URLSearchParams(window.location.search);
+      var q = $.trim(qInput.value);
+      var st = statusSel.value;
+      if (q) params.set('fq', q); else params.delete('fq');
+      if (curHasStates && st && st !== 'all') params.set('fstatus', st); else params.delete('fstatus');
+      if (curHasAbandoned && hideCb.checked) params.set('hide_abandoned', '1'); else params.delete('hide_abandoned');
+      var qs = params.toString();
+      var nextUrl = window.location.pathname + (qs ? '?' + qs : '') + window.location.hash;
+      window.history.replaceState(null, '', nextUrl);
+    }
+
+    function applyFilter(shouldSyncUrl) {
+      var curHasStates = bar.dataset.hasStates === '1';
+      var curHasAbandoned = bar.dataset.hasAbandoned === '1';
+      var query = $.trim(qInput.value).toLowerCase();
+      var terms = query ? query.split(/\s+/) : [];
+      var statusVal = curHasStates ? statusSel.value : 'all';
+      var hideAb = curHasAbandoned && hideCb.checked;
+
+      qClear.hidden = !qInput.value.length;
+
+      var currentItems = $('#entries').children('.app').get();
+      var total = currentItems.length;
+      var visible = 0;
+
+      for (var j = 0; j < total; j++) {
+        var card = currentItems[j];
+        var cls = ' ' + card.className + ' ';
+        var match = true;
+
+        if (statusVal !== 'all' && cls.indexOf(' ' + statusVal + ' ') === -1) {
+          match = false;
+        }
+        if (match && hideAb && cls.indexOf(' state-4 ') !== -1) {
+          match = false;
+        }
+        if (match && terms.length) {
+          var hay = card.dataset.edcodexSearch || (card.textContent || '').toLowerCase();
+          for (var t = 0; t < terms.length; t++) {
+            if (hay.indexOf(terms[t]) === -1) {
+              match = false;
+              break;
+            }
+          }
+        }
+
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      }
+
+      if (visible === total && !query && statusVal === 'all' && !hideAb) {
+        countSpan.textContent = total + ' entries';
+      } else {
+        countSpan.textContent = 'Showing ' + visible + ' of ' + total;
+      }
+
+      var curEmptyBox = document.getElementById('edcodex-catalog-empty');
+      if (curEmptyBox) {
+        curEmptyBox.hidden = visible > 0;
+      }
+      if (shouldSyncUrl) syncUrlState();
+    }
+
+    // Ensure an empty-state box exists inside the current #entries DOM
+    if (!document.getElementById('edcodex-catalog-empty')) {
+      var emptyBox = document.createElement('div');
+      emptyBox.id = 'edcodex-catalog-empty';
+      emptyBox.className = 'edcodex-catalog-empty';
+      emptyBox.hidden = true;
+
+      var emptyMsg = document.createElement('p');
+      emptyMsg.textContent = 'No entries match your current filter.';
+      var resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'edcodex-catalog-reset';
+      resetBtn.textContent = 'Reset filters';
+      resetBtn.addEventListener('click', function() {
+        qInput.value = '';
+        statusSel.value = 'all';
+        hideCb.checked = false;
+        applyFilter(true);
+        qInput.focus();
+      });
+
+      emptyBox.appendChild(emptyMsg);
+      emptyBox.appendChild(resetBtn);
+      $entries.append(emptyBox);
+    }
+
+    function readUrlState() {
+      if (typeof URLSearchParams === 'undefined') return;
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('fq');
+      var st = params.get('fstatus');
+      var ha = params.get('hide_abandoned');
+      if (q !== null) qInput.value = q;
+      if (st && /^(all|state-[1-4])$/.test(st) && bar.dataset.hasStates === '1') statusSel.value = st;
+      if (ha === '1' && bar.dataset.hasAbandoned === '1') hideCb.checked = true;
+    }
+
+    if (!bar.dataset.edcodexBound) {
+      bar.dataset.edcodexBound = '1';
+      var debounceTimer = null;
+
+      qInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function() { applyFilter(true); }, 150);
+      });
+
+      qClear.addEventListener('click', function() {
+        qInput.value = '';
+        applyFilter(true);
+        qInput.focus();
+      });
+
+      statusSel.addEventListener('change', function() {
+        if (statusSel.value === 'state-4' && hideCb.checked) {
+          hideCb.checked = false;
+        }
+        applyFilter(true);
+      });
+
+      hideCb.addEventListener('change', function() {
+        if (hideCb.checked && statusSel.value === 'state-4') {
+          statusSel.value = 'all';
+        }
+        applyFilter(true);
+      });
+
+      readUrlState();
+    }
+
+    applyFilter(false);
   },
 
   /**
@@ -499,6 +754,7 @@ var EDCodex = {
     $('#filter').html(data.filters);
     EDCodex.initDropdownNav();
     EDCodex.enhanceHelpTooltips();
+    EDCodex.initCatalogInstantFilter();
 
     //if(!EDCodex.fullDetails) $('.fold,.tog_view').toggle();
 
