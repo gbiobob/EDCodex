@@ -3061,3 +3061,135 @@ dialog.edcodex-dialog::backdrop {
   letter-spacing: 0.01em;
   text-transform: none; /* "EDCodex" keeps its case, as in the redesign preview */
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* Catalog Instant Filter Bar                                                 */
+/* -------------------------------------------------------------------------- */
+
+.edcodex-catalog-bar {
+  width: 100%;
+  grid-column: 1 / -1;
+  margin: 0 0 var(--space-3);
+}
+
+.edcodex-catalog-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.edcodex-catalog-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.edcodex-catalog-input {
+  margin: 0 !important;
+  padding: 0.35rem 1.8rem 0.35rem 0.65rem !important;
+  height: 2.1rem !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--bg-canvas) !important;
+  color: var(--fg-primary) !important;
+  font-size: var(--text-sm) !important;
+}
+
+.edcodex-catalog-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.edcodex-catalog-input:focus {
+  border-color: var(--accent) !important;
+}
+
+.edcodex-catalog-clear {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0.15rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.edcodex-catalog-clear:hover,
+.edcodex-catalog-clear:focus-visible {
+  background: transparent;
+  color: var(--accent);
+}
+
+.edcodex-catalog-select {
+  width: auto !important;
+  min-width: 150px;
+  height: 2.1rem !important;
+  margin: 0 !important;
+  padding: 0.25rem 1.75rem 0.25rem 0.6rem !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-sm) !important;
+  background-color: var(--bg-canvas) !important;
+  color: var(--fg-primary) !important;
+  font-size: var(--text-sm) !important;
+}
+
+.edcodex-catalog-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 !important;
+  font-size: var(--text-sm);
+  color: var(--fg-secondary);
+  white-space: nowrap;
+}
+
+.edcodex-catalog-toggle input[type="checkbox"] {
+  margin: 0 !important;
+}
+
+.edcodex-catalog-count {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.edcodex-catalog-empty {
+  padding: var(--space-5);
+  margin: var(--space-3) 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--fg-secondary);
+  text-align: center;
+}
+
+.edcodex-catalog-reset {
+  margin: var(--space-2) 0 0;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edcodex-catalog-reset:hover,
+.edcodex-catalog-reset:focus-visible {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}

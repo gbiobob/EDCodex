@@ -2956,3 +2956,142 @@ h1.edcodex-dialog-title {
 #user_theme {
   float: none;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Catalog Instant Filter Bar                                                 */
+/* -------------------------------------------------------------------------- */
+
+.edcodex-catalog-bar {
+  margin: 0 0 12px;
+}
+
+.edcodex-catalog-bar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  background: #f8f8f8;
+}
+
+.edcodex-catalog-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.edcodex-catalog-input {
+  margin: 0 !important;
+  padding: 5px 28px 5px 8px !important;
+  height: 32px !important;
+  font-size: 0.85rem !important;
+}
+
+.edcodex-catalog-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.edcodex-catalog-clear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: #555;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.edcodex-catalog-clear:hover,
+.edcodex-catalog-clear:focus-visible {
+  background: transparent;
+  color: #A54700;
+}
+
+.edcodex-catalog-select {
+  width: auto !important;
+  min-width: 150px;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 4px 24px 4px 8px !important;
+  font-size: 0.85rem !important;
+}
+
+.edcodex-catalog-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  font-size: 0.85rem;
+  color: #222;
+  white-space: nowrap;
+}
+
+.edcodex-catalog-toggle input[type="checkbox"] {
+  margin: 0 !important;
+}
+
+.edcodex-catalog-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: #555;
+  white-space: nowrap;
+}
+
+.edcodex-catalog-empty {
+  padding: 20px;
+  margin: 12px 0;
+  border: 1px dashed #ccc;
+  border-radius: 3px;
+  text-align: center;
+  color: #444;
+}
+
+.edcodex-catalog-reset {
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border: 1px solid #A54700;
+  border-radius: 3px;
+  background: #A54700;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.edcodex-catalog-reset:hover,
+.edcodex-catalog-reset:focus-visible {
+  background: #873900;
+  border-color: #873900;
+}
+
+.dark .edcodex-catalog-bar-inner {
+  background: #1d1d1d;
+  border-color: #333;
+}
+
+.dark .edcodex-catalog-clear {
+  color: #ccc;
+}
+
+.dark .edcodex-catalog-clear:hover,
+.dark .edcodex-catalog-clear:focus-visible {
+  color: #ff944d;
+}
+
+.dark .edcodex-catalog-toggle,
+.dark .edcodex-catalog-count,
+.dark .edcodex-catalog-empty {
+  color: #ccc;
+}
+
+.dark .edcodex-catalog-empty {
+  border-color: #444;
+}
